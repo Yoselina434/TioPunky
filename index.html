@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BLOOD STRIKE ELITE MARKET | EL TIO PUNKY</title>
+  <meta name="description" content="Venta de cuentas Blood Strike - Contáctame por WhatsApp si te interesa una cuenta.">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body { background: radial-gradient(circle at center, #0a1f0a 0%, #050505 100%); color: #ffffff; font-family: 'Rajdhani', sans-serif; margin:0; padding:0; }
+    header{ text-align:center; padding:40px 20px; }
+    .main-logo{ max-width:260px; filter: drop-shadow(0 0 15px #00ff00); }
+    h1{ font-family:'Orbitron',sans-serif; color:#00ff88; text-shadow:0 0 16px rgba(0,255,136,0.45); margin:10px 0 0; text-transform:uppercase; }
+    p.subtitle{ color:#00ff00; letter-spacing:4px; text-transform:uppercase; opacity:.85; }
+    .market-container{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px; max-width:1200px; margin:30px auto; padding:0 18px; }
+    .account-card{ background:rgba(18,18,18,0.95); border-radius:12px; overflow:hidden; border:1px solid rgba(0,255,0,0.06); transition:transform .2s, box-shadow .2s; }
+    .account-card:hover{ transform:translateY(-6px); box-shadow:0 10px 30px rgba(0,255,0,0.06); }
+    .card-image{ width:100%; height:190px; object-fit:cover; display:block; }
+    .card-body{ padding:18px; }
+    .account-title{ font-family:'Orbitron',sans-serif; font-size:1.15rem; margin:0 0 8px; }
+    .skins-highlight{ color:#cfcfcf; margin-bottom:12px; }
+    .price-value{ color:#00ff00; font-family:'Orbitron',sans-serif; font-weight:900; font-size:1.4rem; margin-bottom:12px; }
+    .btn-contact{ display:inline-flex; align-items:center; gap:10px; background:#00ff00; color:#000; padding:10px 14px; border-radius:6px; text-decoration:none; font-weight:900; font-family:'Orbitron',sans-serif; }
+    .btn-contact img{ width:20px; }
+    .platform-badge{ position:absolute; right:12px; top:12px; background:#00ff00; color:#000; padding:6px 10px; font-weight:900; font-family:'Orbitron',sans-serif; border-radius:4px; }
+    .card-wrap{ position:relative; }
+    footer{ text-align:center; padding:28px; color:#777; font-size:.9rem; }
+    .empty{ text-align:center; color:#999; padding:60px 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="main-logo" src="https://www.metacritic.com/a/img/resize/604eb82d11b0f1250803a4c6148e700bde207842/catalog/provider/6/12/6-1-1010456-59.jpg?auto=webp&fit=crop&height=675&width=1200" alt="Logo">
+    <h1>ELITE MARKET</h1>
+    <p class="subtitle">BY EL TIO PUNKY</p>
+  </header>
+
+  <main>
+    <div id="market" class="market-container"></div>
+    <div id="empty" class="empty" style="display:none;">No hay cuentas publicadas todavía. Ve a /admin para agregar.</div>
+  </main>
+
+  <footer>EL TIO PUNKY MARKET © 2026</footer>
+
+  <script>
+    // CONFIGURACIÓN
+    const OWNER = 'Yoselina434';
+    const REPO = 'TioPunky';
+    const BRANCH = 'main'; // rama donde Netlify CMS escribirá
+    const CONTENT_FOLDER = 'Cap Cuentas'; // carpeta donde Netlify CMS guardará los JSON e imágenes
+    const PHONE = '524525299173'; // tu número (sin +, sin espacios)
+
+    const marketEl = document.getElementById('market');
+    const emptyEl = document.getElementById('empty');
+
+    // Util: construye URL raw para archivo en repo
+    function rawUrl(path){
+      // path sin leading slash, por ejemplo: Cap Cuentas/imagen.jpg
+      return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodeURI(path)}`;
+    }
+
+    // Obtiene lista de archivos en la carpeta usando la API de GitHub (repo público)
+    async function listContent(){
+      const folder = encodeURIComponent(CONTENT_FOLDER);
+      const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${folder}`;
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('No se pudo listar contenido: ' + res.status);
+      return res.json();
+    }
+
+    async function loadAccounts(){
+      try{
+        const files = await listContent();
+        // Filtrar archivos .json
+        const jsonFiles = files.filter(f => f.name.toLowerCase().endsWith('.json'));
+        if(jsonFiles.length === 0){ emptyEl.style.display = 'block'; return; }
+
+        const promises = jsonFiles.map(f => fetch(f.download_url).then(r => r.json()).catch(()=>null));
+        const entries = (await Promise.all(promises)).filter(Boolean).filter(e => e.published !== false);
+
+        if(entries.length === 0){ emptyEl.style.display = 'block'; return; }
+
+        entries.forEach(renderCard);
+      }catch(err){
+        console.error(err);
+        emptyEl.textContent = 'Error al cargar cuentas. Revisa la configuración del repo o que la carpeta exista.';
+        emptyEl.style.display = 'block';
+      }
+    }
+
+    function renderCard(data){
+      const card = document.createElement('article');
+      card.className = 'account-card';
+
+      const imagePath = (data.images && data.images.length>0) ? data.images[0] : '';
+      const imgUrl = imagePath ? rawUrl(`${CONTENT_FOLDER}/${imagePath}`) : '';
+
+      card.innerHTML = `
+        <div class="card-wrap">
+          ${data.platform ? `<div class="platform-badge">${escapeHtml(data.platform)}</div>` : ''}
+          <img class="card-image" src="${imgUrl}" alt="${escapeHtml(data.title || 'Cuenta')}">
+        </div>
+        <div class="card-body">
+          <h3 class="account-title">${escapeHtml(data.title || 'Sin título')}</h3>
+          <div class="skins-highlight">${escapeHtml(data.description || '')}</div>
+          <div class="price-value">${escapeHtml(data.price || '')}</div>
+          <a class="btn-contact" target="_blank" rel="noopener noreferrer" href="${whatsappLink(data)}">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA"> ¡LA QUIERO!
+          </a>
+        </div>
+      `;
+
+      marketEl.appendChild(card);
+    }
+
+    function whatsappLink(data){
+      const text = encodeURIComponent((data.whatsapp_text ? data.whatsapp_text + ' ' : '') + (data.title || 'Cuenta de Blood Strike'));
+      return `https://wa.me/${PHONE}?text=${text}`;
+    }
+
+    // escape básico
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m];}); }
+
+    // Iniciar
+    loadAccounts();
+  </script>
+</body>
+</html>

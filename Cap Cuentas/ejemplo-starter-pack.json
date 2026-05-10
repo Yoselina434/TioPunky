@@ -1,0 +1,10 @@
+{
+  "title": "STARTER PACK PRO",
+  "platform": "NUEVA",
+  "price": "$350 MXN",
+  "images": ["ejemplo-starter.jpg"],
+  "description": "Pase de batalla FULL + Skins raras de temporada 1.",
+  "whatsapp_text": "Hola Punky! Me interesa la cuenta Starter Pack Pro",
+  "published": true,
+  "slug": "starter-pack-pro"
+}

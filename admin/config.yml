@@ -1,0 +1,22 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "Cap Cuentas"
+public_folder: "/Cap Cuentas"
+
+collections:
+  - name: "accounts"
+    label: "Cuentas"
+    folder: "Cap Cuentas"
+    create: true
+    slug: "{{slug}}"
+    extension: "json"
+    fields:
+      - { name: "title", label: "Título", widget: "string" }
+      - { name: "platform", label: "Plataforma/Badge", widget: "string", required: false }
+      - { name: "price", label: "Precio", widget: "string" }
+      - { name: "images", label: "Imágenes (sube desde móvil)", widget: "list", allow_add: true, required: false }
+      - { name: "description", label: "Descripción", widget: "text" }
+      - { name: "whatsapp_text", label: "Texto para WhatsApp (opcional)", widget: "string", required: false }
+      - { name: "published", label: "Publicado", widget: "boolean", default: true }
